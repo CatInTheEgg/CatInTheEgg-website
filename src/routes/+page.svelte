@@ -570,7 +570,7 @@
 
 	.brand-typo-svg {
 		display: block;
-		width: clamp(205px, 28vw, 275px);
+		width: clamp(160px, 21vw, 210px);
 		height: auto;
 		aspect-ratio: 321.27 / 296.67;
 		filter: drop-shadow(4px 4px 0px rgba(255, 248, 231, 0.55));
