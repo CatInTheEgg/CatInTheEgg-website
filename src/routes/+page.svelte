@@ -591,7 +591,38 @@
 		width: clamp(160px, 21vw, 210px);
 		height: auto;
 		aspect-ratio: 321.27 / 296.67;
-		filter: drop-shadow(4px 4px 0px rgba(255, 248, 231, 0.55));
+		filter: drop-shadow(4px 4px 0px rgba(255, 248, 231, 0.65));
+		transform-origin: center;
+		transition:
+			transform 260ms cubic-bezier(0.22, 1.4, 0.36, 1),
+			filter 200ms ease;
+		cursor: pointer;
+	}
+
+	.brand-typo-svg:hover {
+		transform: translate(-3px, -5px) rotate(-3.5deg) scale(1.05);
+		filter: drop-shadow(7px 7px 0px #ffffff);
+		animation: typo-jiggle 480ms cubic-bezier(0.22, 1.4, 0.36, 1);
+	}
+
+	.brand-typo-svg:active {
+		transform: translate(2px, 2px) rotate(1deg) scale(0.97);
+		filter: drop-shadow(2px 2px 0px var(--coral));
+	}
+
+	@keyframes typo-jiggle {
+		0% {
+			transform: translate(0, 0) rotate(0deg) scale(1);
+		}
+		35% {
+			transform: translate(-4px, -7px) rotate(-5deg) scale(1.07);
+		}
+		65% {
+			transform: translate(-2px, -4px) rotate(2deg) scale(1.04);
+		}
+		100% {
+			transform: translate(-3px, -5px) rotate(-3.5deg) scale(1.05);
+		}
 	}
 
 	.hero-tagline {

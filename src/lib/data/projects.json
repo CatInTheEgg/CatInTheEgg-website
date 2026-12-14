@@ -3,7 +3,7 @@
 	{
 		"id": "mochi-beats",
 		"title": "MochiBeats",
-		"client": "Cat in the Egg Lab",
+		"client": "Open Source",
 		"year": "2026",
 		"category": "Interactive Code",
 		"accentColor": "#1CD4FF",
@@ -20,7 +20,7 @@
 	{
 		"id": "metro-typing",
 		"title": "Metro Typing",
-		"client": "Cat in the Egg Lab",
+		"client": "Open Source",
 		"year": "2026",
 		"category": "Creative Web",
 		"accentColor": "#FF5E5B",
@@ -37,7 +37,7 @@
 	{
 		"id": "local-stream",
 		"title": "LocalStream",
-		"client": "Open Source",
+		"client": "Cat in the Egg Studio",
 		"year": "2026",
 		"category": "Interactive Code",
 		"accentColor": "#FFE600",
@@ -53,7 +53,7 @@
 	}, {
 		"id": "cat-in-the-egg",
 		"title": "Cat in the Egg Identity",
-		"client": "Studio Brand",
+		"client": "Cat in the Egg Studio",
 		"year": "2026",
 		"category": "Branding & Art",
 		"accentColor": "#1CD4FF",
