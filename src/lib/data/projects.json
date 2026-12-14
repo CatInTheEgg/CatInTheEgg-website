@@ -1,17 +1,18 @@
 [
+	
 	{
 		"id": "mochi-beats",
-		"title": "MochiBeats 3D",
+		"title": "MochiBeats",
 		"client": "Cat in the Egg Lab",
 		"year": "2026",
 		"category": "Interactive Code",
 		"accentColor": "#1CD4FF",
-		"summary": "Interactive 3D cel-shaded mochi cat jamming to Audius streams with real-time Web Audio filters and postcard export.",
-		"tags": ["Three.js", "WebAudio", "Cel-Shading", "SVG Export"],
+		"summary": "Cozy Japanese-minimalist 3D Lo-Fi web companion featuring a cel-shaded mochi cat, Audius streaming, live Web Audio filters, and postcard snapshots.",
+		"tags": ["Three.js", "Blender", "Web Audio API", "Audius API"],
 		"caseStudyDetails": {
-			"challenge": "Blend playful character physics and tactile interactions with live music streaming and custom DSP effects in vanilla JS.",
-			"outcome": "Built a 60fps cel-shaded Three.js scene with 'Under Blanket' and 'Dreamy' Web Audio filters, interactive props, and one-click SVG/PNG postcards.",
-			"metrics": "60fps 3D + Live DSP"
+			"challenge": "Combine custom 3D cel-shaded character physics and tactile interactions (petting, dizzy taps, chopstick stretching) with zero-build Web Audio DSP and live music streaming.",
+			"outcome": "Built a zero-build Three.js scene with custom Blender .glb models, 'Under Blanket' and 'Dreamy' Lo-Fi filters, ambient rain/vinyl mixers, desk props, and PNG postcard exports.",
+			"metrics": "3D Cel-Shading + Live DSP"
 		},
 		"visualType": "synth",
 		"link": "https://github.com/Gorbekhan01/mochi-beats"
@@ -23,12 +24,12 @@
 		"year": "2026",
 		"category": "Creative Web",
 		"accentColor": "#FF5E5B",
-		"summary": "Fast-paced Persian typing trainer themed around Tehran Metro lines with dynamic route palettes and character-level feedback.",
-		"tags": ["Svelte", "Typography", "Persian NLP", "UI Motion"],
+		"summary": "Playful bilingual (Persian & English) 10-finger touch typing trainer where you ride all 7 Tehran Metro lines and switch routes at interchange stations.",
+		"tags": ["Svelte", "Interactive Map", "Bilingual UI", "Typography"],
 		"caseStudyDetails": {
-			"challenge": "Handle complex Persian script nuances like zero-width non-joiners (ZWNJ) while keeping live WPM and accuracy feedback instantaneous.",
-			"outcome": "Crafted a distraction-free Svelte interface with line-specific color themes, error-lock mechanics, and responsive keyboard telemetry.",
-			"metrics": "Zero-lag RTL engine"
+			"challenge": "Replace repetitive random-word drills with a journey across Tehran's 7 metro lines while supporting crisp Persian & English typography and accurate muscle-memory feedback.",
+			"outcome": "Created an interactive live transit map with authentic line colors, interchange switching, gentle error-pause audio cues, live WPM/accuracy telemetry, and light/dark themes.",
+			"metrics": "7 Metro Lines • Bilingual"
 		},
 		"visualType": "type",
 		"link": "https://github.com/Gorbekhan01/metro-typing"
@@ -40,16 +41,16 @@
 		"year": "2026",
 		"category": "Interactive Code",
 		"accentColor": "#FFE600",
-		"summary": "Zero-bloat local media streaming interface for instant browser playback, queue management, and offline-friendly caching.",
-		"tags": ["WebAudio", "Streaming", "JavaScript", "Local-First"],
+		"summary": "Cross-platform Electron desktop app for synchronized LAN watch parties with auto-room discovery, live chat, and floating emoji reactions.",
+		"tags": ["Electron", "LAN Streaming", "Live Chat", "Desktop App"],
 		"caseStudyDetails": {
-			"challenge": "Eliminate cloud latency and heavy player overhead when streaming local audio libraries directly inside modern browsers.",
-			"outcome": "Engineered a lightweight streaming client with instant track switching, favorites organization, and low-footprint client caching.",
-			"metrics": "Instant LAN playback"
+			"challenge": "Host lag-free local watch parties over Wi-Fi without cloud uploads, external servers, or complicated network setup.",
+			"outcome": "Built a cross-platform macOS and Windows desktop app with Host/Viewer rooms, automatic LAN discovery, multi-format video/audio streaming, real-time chat, and floating reactions.",
+			"metrics": "Zero-Cloud LAN Party"
 		},
 		"visualType": "arcade",
 		"link": "https://github.com/Gorbekhan01/LocalStream"
-	} , {
+	}, {
 		"id": "cat-in-the-egg",
 		"title": "Cat in the Egg Identity",
 		"client": "Studio Brand",

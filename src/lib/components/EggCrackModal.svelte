@@ -153,8 +153,14 @@
 		max-width: 780px;
 		max-height: 88dvh;
 		overflow-y: auto;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
 		background-color: var(--cream);
 		padding: 2rem;
+	}
+
+	.egg-modal-card::-webkit-scrollbar {
+		display: none;
 	}
 
 	.modal-close {
