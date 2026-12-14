@@ -1,28 +1,25 @@
 <script lang="ts">
-	const TEAM_CATS = [
-		{
-			name: 'Mochi',
-			role: 'Visual Identity & Illustration',
-			bg: '#FFE600',
-			earTilt: -6,
-			accessory: 'glasses'
-		},
-		{
-			name: 'Kuro',
-			role: 'Creative Web & Shaders',
-			bg: '#1CD4FF',
-			earTilt: 4,
-			accessory: 'headphones'
-		},
-		{
-			name: 'Yuzu',
-			role: 'Interactive Motion & Toys',
-			bg: '#FF5E5B',
-			earTilt: 0,
-			accessory: 'beret'
-		}
-	];
+	import authorsData from '../data/authors.json';
 
+	interface AuthorLink {
+		label: string;
+		url: string;
+	}
+
+	interface Author {
+		id: string;
+		name: string;
+		role: string;
+		bio: string;
+		avatarStyle: {
+			bg: string;
+			earTilt: number;
+			accessory: 'glasses' | 'headphones' | 'beret';
+		};
+		links: AuthorLink[];
+	}
+
+	const TEAM_CATS = authorsData as Author[];
 	const TECH_STACK = ['SvelteKit', 'Three.js', 'GLSL', 'Figma', 'Matter.js'];
 </script>
 
@@ -113,50 +110,66 @@
 			</div>
 
 			<div class="team-strip">
-				{#each TEAM_CATS as cat}
-					<div class="cat-profile">
-						<div class="cat-avatar" style:background-color={cat.bg}>
-							<svg viewBox="0 0 100 100" width="76" height="76" fill="none" aria-hidden="true">
-								<g transform="rotate({cat.earTilt} 50 50)">
-									<!-- Cat silhouette -->
-									<path
-										d="M25 44 L30 22 L42 35 Q50 32 58 35 L70 22 L75 44"
-										stroke="#141414"
-										stroke-width="4.5"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										fill="#FFF8E7"
-									/>
-									<path
-										d="M22 46 C12 48, 12 68, 24 70 L76 70 C88 68, 88 48, 78 46"
-										stroke="#141414"
-										stroke-width="4.5"
-										stroke-linecap="round"
-										fill="#FFF8E7"
-									/>
-									<line x1="34" y1="56" x2="66" y2="56" stroke="#141414" stroke-width="4" stroke-linecap="round" />
-									<circle cx="28" cy="56" r="2.8" fill="#141414" />
-									<circle cx="72" cy="56" r="2.8" fill="#141414" />
+				{#each TEAM_CATS as cat (cat.id)}
+					<article class="cat-profile">
+						<div class="cat-top">
+							<div class="cat-avatar" style:background-color={cat.avatarStyle.bg}>
+								<svg viewBox="0 0 100 100" width="76" height="76" fill="none" aria-hidden="true">
+									<g transform="rotate({cat.avatarStyle.earTilt} 50 50)">
+										<path
+											d="M25 44 L30 22 L42 35 Q50 32 58 35 L70 22 L75 44"
+											stroke="#141414"
+											stroke-width="4.5"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											fill="#FFF8E7"
+										/>
+										<path
+											d="M22 46 C12 48, 12 68, 24 70 L76 70 C88 68, 88 48, 78 46"
+											stroke="#141414"
+											stroke-width="4.5"
+											stroke-linecap="round"
+											fill="#FFF8E7"
+										/>
+										<line x1="34" y1="56" x2="66" y2="56" stroke="#141414" stroke-width="4" stroke-linecap="round" />
+										<circle cx="28" cy="56" r="2.8" fill="#141414" />
+										<circle cx="72" cy="56" r="2.8" fill="#141414" />
 
-									{#if cat.accessory === 'glasses'}
-										<rect x="21" y="49" width="14" height="12" rx="3" stroke="#141414" stroke-width="2.5" />
-										<rect x="65" y="49" width="14" height="12" rx="3" stroke="#141414" stroke-width="2.5" />
-										<line x1="35" y1="54" x2="65" y2="54" stroke="#141414" stroke-width="2" />
-									{:else if cat.accessory === 'headphones'}
-										<path d="M18 52 C18 22, 82 22, 82 52" stroke="#141414" stroke-width="3.5" stroke-linecap="round" />
-										<rect x="13" y="48" width="7" height="14" rx="3" fill="#FF5E5B" stroke="#141414" stroke-width="2" />
-										<rect x="80" y="48" width="7" height="14" rx="3" fill="#FF5E5B" stroke="#141414" stroke-width="2" />
-									{:else}
-										<ellipse cx="52" cy="28" rx="18" ry="6" fill="#FFE600" stroke="#141414" stroke-width="2.5" transform="rotate(-10 52 28)" />
-									{/if}
-								</g>
-							</svg>
+										{#if cat.avatarStyle.accessory === 'glasses'}
+											<rect x="21" y="49" width="14" height="12" rx="3" stroke="#141414" stroke-width="2.5" />
+											<rect x="65" y="49" width="14" height="12" rx="3" stroke="#141414" stroke-width="2.5" />
+											<line x1="35" y1="54" x2="65" y2="54" stroke="#141414" stroke-width="2" />
+										{:else if cat.avatarStyle.accessory === 'headphones'}
+											<path d="M18 52 C18 22, 82 22, 82 52" stroke="#141414" stroke-width="3.5" stroke-linecap="round" />
+											<rect x="13" y="48" width="7" height="14" rx="3" fill="#FF5E5B" stroke="#141414" stroke-width="2" />
+											<rect x="80" y="48" width="7" height="14" rx="3" fill="#FF5E5B" stroke="#141414" stroke-width="2" />
+										{:else}
+											<ellipse cx="52" cy="28" rx="18" ry="6" fill="#FFE600" stroke="#141414" stroke-width="2.5" transform="rotate(-10 52 28)" />
+										{/if}
+									</g>
+								</svg>
+							</div>
+							<div class="cat-meta">
+								<strong>{cat.name}</strong>
+								<span>{cat.role}</span>
+							</div>
 						</div>
-						<div class="cat-meta">
-							<strong>{cat.name}</strong>
-							<span>{cat.role}</span>
+
+						<p class="cat-bio">{cat.bio}</p>
+
+						<div class="cat-links">
+							{#each cat.links as link}
+								<a
+									href={link.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="author-link nb-interactive"
+								>
+									{link.label} ↗
+								</a>
+							{/each}
 						</div>
-					</div>
+					</article>
 				{/each}
 			</div>
 
@@ -200,7 +213,6 @@
 		line-height: 1;
 	}
 
-	/* Bento Grid */
 	.bento-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -255,7 +267,6 @@
 		gap: 0.35rem;
 	}
 
-	/* Inside the Egg Strip */
 	.inside-egg {
 		padding: 2rem;
 		background-color: var(--cream);
@@ -280,19 +291,25 @@
 
 	.team-strip {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 		gap: 1.25rem;
 	}
 
 	.cat-profile {
 		display: flex;
-		align-items: center;
-		gap: 1rem;
-		padding: 0.85rem;
+		flex-direction: column;
+		gap: 0.85rem;
+		padding: 1.1rem;
 		border: var(--border-ink);
 		border-radius: 14px;
 		background-color: #fff;
 		box-shadow: 4px 4px 0px var(--ink);
+	}
+
+	.cat-top {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
 	}
 
 	.cat-avatar {
@@ -314,7 +331,7 @@
 
 	.cat-meta strong {
 		font-family: var(--font-display);
-		font-size: 1.2rem;
+		font-size: 1.25rem;
 	}
 
 	.cat-meta span {
@@ -322,6 +339,36 @@
 		font-size: 0.76rem;
 		font-weight: 700;
 		color: #444;
+	}
+
+	.cat-bio {
+		margin: 0;
+		font-size: 0.92rem;
+		line-height: 1.45;
+		color: var(--ink);
+	}
+
+	.cat-links {
+		margin-top: auto;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.author-link {
+		padding: 0.32rem 0.75rem;
+		border-radius: 999px;
+		background-color: var(--cream);
+		color: var(--ink);
+		text-decoration: none;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: 0.75rem;
+		box-shadow: 3px 3px 0px var(--ink);
+	}
+
+	.author-link:hover {
+		background-color: var(--yellow);
 	}
 
 	.stack-strip {

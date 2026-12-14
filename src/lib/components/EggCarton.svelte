@@ -1,5 +1,27 @@
 <script lang="ts">
-	import { PROJECTS, type ProjectCategory, type ShowcaseProject } from '../data/projects';
+	import projectsData from '../data/projects.json';
+
+	export type ProjectCategory = 'Branding & Art' | 'Creative Web' | 'Interactive Code';
+
+	export interface ShowcaseProject {
+		id: string;
+		title: string;
+		client: string;
+		year: string;
+		category: ProjectCategory;
+		accentColor: string;
+		summary: string;
+		tags: string[];
+		caseStudyDetails: {
+			challenge: string;
+			outcome: string;
+			metrics: string;
+		};
+		visualType: 'synth' | 'zine' | 'shader' | 'arcade' | 'type' | 'bot';
+		link?: string;
+	}
+
+	const PROJECTS = projectsData as ShowcaseProject[];
 
 	interface Props {
 		onselect: (project: ShowcaseProject) => void;
@@ -21,6 +43,13 @@
 			? PROJECTS
 			: PROJECTS.filter((p) => p.category === activeCategory)
 	);
+
+	function handleCardKeydown(e: KeyboardEvent, project: ShowcaseProject) {
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			onselect(project);
+		}
+	}
 </script>
 
 <section id="works" class="egg-carton-section" aria-label="Selected Works — The Egg Carton">
@@ -55,15 +84,17 @@
 		<!-- 6-Card Egg/Pill Grid -->
 		<div class="carton-grid">
 			{#each filteredProjects as project (project.id)}
-				<button
-					type="button"
+				<div
+					role="button"
+					tabindex="0"
 					class="egg-card"
 					data-cursor="crack"
 					onclick={() => onselect(project)}
+					onkeydown={(e) => handleCardKeydown(e, project)}
 					aria-label="Open case study for {project.title}"
 				>
 					<!-- Preview Thumbnail with Hover Zigzag Crack -->
-					<div class="card-thumb" style:background-color={project.accent}>
+					<div class="card-thumb" style:background-color={project.accentColor}>
 						<span class="thumb-year">{project.year}</span>
 						<span class="thumb-cat">{project.category}</span>
 
@@ -138,13 +169,27 @@
 						</div>
 						<p class="card-summary">{project.summary}</p>
 
-						<div class="card-tags">
-							{#each project.tags as tag}
-								<span class="tag-chip">{tag}</span>
-							{/each}
+						<div class="card-footer">
+							<div class="card-tags">
+								{#each project.tags as tag}
+									<span class="tag-chip">{tag}</span>
+								{/each}
+							</div>
+
+							{#if project.link}
+								<a
+									href={project.link}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="visit-link nb-interactive"
+									onclick={(e) => e.stopPropagation()}
+								>
+									Visit Project ↗
+								</a>
+							{/if}
 						</div>
 					</div>
-				</button>
+				</div>
 			{/each}
 		</div>
 	</div>
@@ -216,7 +261,6 @@
 		background-color: var(--cyan);
 	}
 
-	/* Grid of oversized egg/pill cards */
 	.carton-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -344,14 +388,21 @@
 		color: var(--ink);
 	}
 
-	.card-tags {
+	.card-footer {
 		margin-top: auto;
-		padding-top: 0.5rem;
+		padding-top: 0.65rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.85rem;
+	}
+
+	.card-tags {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.45rem;
-		opacity: 0.78;
-		transform: translateY(3px);
+		opacity: 0.8;
+		transform: translateY(2px);
 		transition:
 			opacity 160ms ease,
 			transform 160ms ease;
@@ -370,5 +421,23 @@
 		background-color: var(--yellow);
 		border: 2px solid var(--ink);
 		border-radius: 8px;
+	}
+
+	.visit-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.42rem 0.9rem;
+		border-radius: 999px;
+		background-color: var(--cyan);
+		color: var(--ink);
+		text-decoration: none;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: 0.78rem;
+		box-shadow: 3px 3px 0px var(--ink);
+	}
+
+	.visit-link:hover {
+		background-color: var(--yellow);
 	}
 </style>

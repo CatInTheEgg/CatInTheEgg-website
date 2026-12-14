@@ -5,6 +5,8 @@
 		activeColor: string;
 	}
 
+	const STUDIO_EMAIL = 'gorbekhan@yahoo.com';
+
 	const SCOPE_TAGS: ScopeTag[] = [
 		{ label: '[Brand Identity]', tilt: -3.5, activeColor: '#FFE600' },
 		{ label: '[Creative Website]', tilt: 2.8, activeColor: '#1CD4FF' },
@@ -17,6 +19,7 @@
 	let contact = $state('');
 	let brief = $state('');
 	let submitted = $state(false);
+	let copied = $state(false);
 
 	function toggleScope(label: string) {
 		if (selectedScopes.includes(label)) {
@@ -29,7 +32,31 @@
 	function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!name.trim() || !contact.trim()) return;
+
+		const scopesText = selectedScopes.length ? selectedScopes.join(', ') : '[Custom Project]';
+		const subject = `[Cat in the Egg] New Inquiry from ${name.trim()} — ${scopesText}`;
+		const body = [
+			`Name: ${name.trim()}`,
+			`Contact: ${contact.trim()}`,
+			`Scope: ${scopesText}`,
+			'',
+			'Project Brief:',
+			brief.trim() || '(No brief provided)'
+		].join('\n');
+
+		const mailtoUrl = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+		window.location.href = mailtoUrl;
 		submitted = true;
+	}
+
+	async function copyEmail() {
+		try {
+			await navigator.clipboard.writeText(STUDIO_EMAIL);
+			copied = true;
+			setTimeout(() => (copied = false), 2000);
+		} catch {
+			window.location.href = `mailto:${STUDIO_EMAIL}`;
+		}
 	}
 
 	function resetForm() {
@@ -71,27 +98,36 @@
 					{/each}
 				</div>
 
-				<div class="social-row">
-					<a href="#top" class="social-link nb-interactive">GitHub</a>
-					<a href="#top" class="social-link nb-interactive">Are.na</a>
-					<a href="#top" class="social-link nb-interactive">Instagram</a>
-					<a href="mailto:hello@catintheegg.studio" class="social-link nb-interactive">
-						hello@catintheegg.studio
+				<div class="email-fallback-row">
+					<a href="mailto:{STUDIO_EMAIL}" class="social-link nb-interactive">
+						{STUDIO_EMAIL}
 					</a>
+					<button
+						type="button"
+						class="copy-pill nb-interactive"
+						onclick={copyEmail}
+					>
+						{copied ? 'Copied!' : 'Copy Email'}
+					</button>
+				</div>
+
+				<div class="social-row">
+					<a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">GitHub</a>
+					<a href="https://www.are.na" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">Are.na</a>
+					<a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">Instagram</a>
 				</div>
 			</div>
 
 			<div class="contact-right">
 				{#if submitted}
 					<div class="success-box">
-						<span class="nb-badge" style:background-color="var(--yellow)">EGG CRACKED!</span>
-						<h3>Message Hatched</h3>
+						<span class="nb-badge" style:background-color="var(--yellow)">MAIL CLIENT OPENED</span>
+						<h3>Message Ready</h3>
 						<p>
-							Thanks, <strong>{name}</strong>! We got your note for
-							<strong>{selectedScopes.length ? selectedScopes.join(', ') : '[Custom Project]'}</strong>
-							and will reply via <code>{contact}</code> soon.
+							Your email draft to <strong>{STUDIO_EMAIL}</strong> is ready with your selected
+							scope (<strong>{selectedScopes.length ? selectedScopes.join(', ') : '[Custom Project]'}</strong>).
 						</p>
-						<button type="button" class="nb-btn" onclick={resetForm}>Send Another</button>
+						<button type="button" class="nb-btn" onclick={resetForm}>Compose Another</button>
 					</div>
 				{:else}
 					<form class="contact-form" onsubmit={handleSubmit}>
@@ -133,7 +169,7 @@
 		</div>
 
 		<div class="footer-bottom">
-			<span>© 2026 Cat in the Egg Studio — Built with Svelte 5 &amp; Spring Physics</span>
+			<span>© 2026 Cat in the Egg Studio</span>
 			<a href="#top" class="back-top">Back to Top ↑</a>
 		</div>
 	</div>
@@ -167,7 +203,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 1.15rem;
+		gap: 1.1rem;
 	}
 
 	.contact-title {
@@ -190,7 +226,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.7rem;
-		margin: 0.35rem 0;
+		margin: 0.25rem 0;
 	}
 
 	.scope-tag {
@@ -210,12 +246,30 @@
 		box-shadow: 6px 6px 0px var(--ink);
 	}
 
-	.social-row {
+	.email-fallback-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.55rem;
 		margin-top: auto;
+		padding-top: 0.5rem;
+	}
+
+	.copy-pill {
+		padding: 0.42rem 0.85rem;
+		border-radius: 999px;
+		background-color: var(--yellow);
+		color: var(--ink);
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: 0.78rem;
+		box-shadow: 3px 3px 0px var(--ink);
+	}
+
+	.social-row {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
-		padding-top: 0.5rem;
 	}
 
 	.social-link {
@@ -230,7 +284,6 @@
 		box-shadow: 3px 3px 0px var(--ink);
 	}
 
-	/* Form */
 	.contact-form {
 		display: flex;
 		flex-direction: column;

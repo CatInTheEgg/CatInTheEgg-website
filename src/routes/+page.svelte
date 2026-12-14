@@ -2,12 +2,11 @@
 	import { Spring } from 'svelte/motion';
 	import HatchingCat from '#lib/components/HatchingCat.svelte';
 	import CustomCursor from '#lib/components/CustomCursor.svelte';
-	import EggCarton from '#lib/components/EggCarton.svelte';
+	import EggCarton, { type ShowcaseProject } from '#lib/components/EggCarton.svelte';
 	import EggCrackModal from '#lib/components/EggCrackModal.svelte';
 	import CreativeLab from '#lib/components/CreativeLab.svelte';
 	import CapabilitiesSection from '#lib/components/CapabilitiesSection.svelte';
 	import ContactSection from '#lib/components/ContactSection.svelte';
-	import type { ShowcaseProject } from '../lib/data/projects';
 
 	interface StickerConfig {
 		id: string;
@@ -15,8 +14,12 @@
 		label: string;
 		bg: string;
 		color: string;
-		initX: number;
-		initY: number;
+		// Initial tucked position (% of hero) rendered immediately on SSR/first paint
+		initLeft: string;
+		initTop: string;
+		// Burst offset (px) when the egg cracks open
+		burstX: number;
+		burstY: number;
 		rotate: number;
 	}
 
@@ -27,8 +30,10 @@
 			label: 'bezier(0.2, 1)',
 			bg: '#FFF8E7',
 			color: '#141414',
-			initX: -34,
-			initY: -26,
+			initLeft: '11%',
+			initTop: '23%',
+			burstX: 48,
+			burstY: 22,
 			rotate: -7
 		},
 		{
@@ -37,8 +42,10 @@
 			label: '{ code }',
 			bg: '#FFE600',
 			color: '#141414',
-			initX: 33,
-			initY: -24,
+			initLeft: '89%',
+			initTop: '24%',
+			burstX: -52,
+			burstY: 26,
 			rotate: 6
 		},
 		{
@@ -47,8 +54,10 @@
 			label: 'PIXEL ★',
 			bg: '#FF5E5B',
 			color: '#FFF8E7',
-			initX: -36,
-			initY: 22,
+			initLeft: '10%',
+			initTop: '76%',
+			burstX: 46,
+			burstY: -34,
 			rotate: 8
 		},
 		{
@@ -57,8 +66,10 @@
 			label: 'MEOW.SYS',
 			bg: '#FFF8E7',
 			color: '#141414',
-			initX: 35,
-			initY: 20,
+			initLeft: '90%',
+			initTop: '74%',
+			burstX: -50,
+			burstY: -32,
 			rotate: -6
 		},
 		{
@@ -67,8 +78,10 @@
 			label: 'SVG // 60FPS',
 			bg: '#FFE600',
 			color: '#141414',
-			initX: 25,
-			initY: 36,
+			initLeft: '85%',
+			initTop: '88%',
+			burstX: -85,
+			burstY: -24,
 			rotate: 4
 		}
 	];
@@ -93,10 +106,12 @@
 			this.pos = new Spring({ x: 0, y: 0 }, { stiffness: 0.14, damping: 0.44 });
 		}
 
-		setInitialPosition(heroWidth: number, heroHeight: number) {
-			const x = (this.config.initX / 100) * heroWidth;
-			const y = (this.config.initY / 100) * heroHeight;
-			this.pos.set({ x, y }, { instant: true });
+		burstOut() {
+			this.scale.set(1.16, { instant: false });
+			this.pos.target = { x: this.config.burstX, y: this.config.burstY };
+			setTimeout(() => {
+				this.scale.target = 1;
+			}, 180);
 		}
 
 		onPointerDown(e: PointerEvent) {
@@ -186,7 +201,6 @@
 	}
 
 	const stickers = STICKER_CONFIGS.map((cfg) => new DraggableSticker(cfg));
-	let initializedStickers = false;
 
 	$effect(() => {
 		if (!heroEl) return;
@@ -195,20 +209,20 @@
 			if (!heroEl) return;
 			const rect = heroEl.getBoundingClientRect();
 			heroSize = { width: rect.width, height: rect.height };
-			return rect;
 		};
 
-		const rect = updateSize();
-		if (rect && !initializedStickers) {
-			initializedStickers = true;
-			for (const s of stickers) {
-				s.setInitialPosition(rect.width, rect.height);
-			}
-		}
-
+		updateSize();
 		window.addEventListener('resize', updateSize, { passive: true });
 		return () => window.removeEventListener('resize', updateSize);
 	});
+
+	function handleEggHatch(isHatched: boolean) {
+		if (isHatched) {
+			for (const s of stickers) {
+				s.burstOut();
+			}
+		}
+	}
 
 	function handleHeroPointerMove(e: PointerEvent) {
 		cursorCoords = {
@@ -234,13 +248,8 @@
 		onpointermove={handleHeroPointerMove}
 		aria-label="Cat in the Egg Studio Hero"
 	>
-		<!-- Top Creative-Coding Status Bar & Quick Nav -->
+		<!-- Top Navigation & Coords -->
 		<header class="hero-topbar">
-			<div class="nb-badge status-pill">
-				<span class="status-dot" class:is-active={hatched}></span>
-				<span>shell.state: {hatched ? "'hatched'" : "'intact'"}</span>
-			</div>
-
 			<nav class="hero-nav" aria-label="Primary sections">
 				<a href="#works" class="nav-pill nb-interactive">Works</a>
 				<a href="#lab" class="nav-pill nb-interactive">Lab</a>
@@ -253,7 +262,7 @@
 			</div>
 		</header>
 
-		<!-- Draggable Neo-Brutalist Stickers Layer -->
+		<!-- Draggable Neo-Brutalist Stickers Layer (rendered immediately, zero delay) -->
 		<div class="stickers-layer" aria-label="Interactive draggable studio stickers">
 			{#each stickers as sticker (sticker.config.id)}
 				<div
@@ -261,9 +270,11 @@
 					tabindex="0"
 					class="sticker"
 					class:is-dragging={sticker.isDragging}
+					style:left={sticker.config.initLeft}
+					style:top={sticker.config.initTop}
 					style:background-color={sticker.config.bg}
 					style:color={sticker.config.color}
-					style:transform="translate3d({sticker.pos.current.x}px, {sticker.pos.current.y}px, 0)
+					style:transform="translate(-50%, -50%) translate3d({sticker.pos.current.x}px, {sticker.pos.current.y}px, 0)
 					rotate({sticker.config.rotate}deg) scale({sticker.scale.current})"
 					onpointerdown={(e) => sticker.onPointerDown(e)}
 					onpointermove={(e) => sticker.onPointerMove(e)}
@@ -317,25 +328,18 @@
 		<div class="hero-center">
 			<div class="hero-lockup">
 				<div class="cat-stage">
-					<HatchingCat size={250} bind:hatched />
+					<HatchingCat size={250} bind:hatched onhatch={handleEggHatch} />
 				</div>
 
 				<div class="title-block">
-					<h1 class="brand-title" aria-label="CAT in the EGG">
-						<span class="title-cat">CAT</span>
-						<span class="title-subrow">
-							<span class="title-in-the">
-								<span>in</span>
-								<span>the</span>
-							</span>
-							<span class="title-egg">
-								<span class="egg-e">E</span>
-								<span class="egg-gg">
-									<span>G</span>
-									<span>G</span>
-								</span>
-							</span>
-						</span>
+					<h1 class="brand-title">
+						<img
+							src="/typo.svg"
+							alt="CAT in the EGG"
+							width="321"
+							height="297"
+							class="brand-typo-svg"
+						/>
 					</h1>
 				</div>
 			</div>
@@ -372,11 +376,11 @@
 	{#if selectedProject}
 		<div class="case-study">
 			<div class="case-meta-row">
-				<span class="nb-badge" style:background-color={selectedProject.accent}>
+				<span class="nb-badge" style:background-color={selectedProject.accentColor}>
 					{selectedProject.category}
 				</span>
 				<span class="nb-badge" style:background-color="var(--yellow)">
-					{selectedProject.year} // {selectedProject.metrics}
+					{selectedProject.year} // {selectedProject.caseStudyDetails.metrics}
 				</span>
 			</div>
 
@@ -387,18 +391,31 @@
 			<div class="case-cols">
 				<div class="case-box">
 					<h4>The Challenge</h4>
-					<p>{selectedProject.challenge}</p>
+					<p>{selectedProject.caseStudyDetails.challenge}</p>
 				</div>
 				<div class="case-box" style:background-color="var(--cyan)">
 					<h4>What We Hatched</h4>
-					<p>{selectedProject.outcome}</p>
+					<p>{selectedProject.caseStudyDetails.outcome}</p>
 				</div>
 			</div>
 
-			<div class="case-tags">
-				{#each selectedProject.tags as tag}
-					<span class="nb-badge">{tag}</span>
-				{/each}
+			<div class="case-actions">
+				<div class="case-tags">
+					{#each selectedProject.tags as tag}
+						<span class="nb-badge">{tag}</span>
+					{/each}
+				</div>
+
+				{#if selectedProject.link}
+					<a
+						href={selectedProject.link}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="nb-btn modal-visit-btn"
+					>
+						Visit Project ↗
+					</a>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -439,7 +456,6 @@
 		pointer-events: none;
 	}
 
-	.status-pill,
 	.coords-pill,
 	.hero-nav {
 		pointer-events: auto;
@@ -465,19 +481,6 @@
 
 	.nav-pill:hover {
 		background-color: var(--yellow);
-	}
-
-	.status-dot {
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background-color: var(--coral);
-		border: 2px solid var(--ink);
-		transition: background-color 200ms ease;
-	}
-
-	.status-dot.is-active {
-		background-color: #2ce88b;
 	}
 
 	/* Draggable Stickers */
@@ -553,58 +556,24 @@
 
 	.title-block {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.brand-title {
 		margin: 0;
-		font-family: var(--font-display);
-		font-weight: 700;
-		color: var(--ink);
-		line-height: 0.88;
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
+		justify-content: center;
 		user-select: none;
 	}
 
-	.title-cat {
-		font-size: clamp(3.6rem, 8vw, 5.5rem);
-		letter-spacing: 0.02em;
-	}
-
-	.title-subrow {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		margin-top: 0.15rem;
-	}
-
-	.title-in-the {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		font-size: clamp(1.75rem, 3.8vw, 2.55rem);
-		line-height: 0.92;
-	}
-
-	.title-egg {
-		display: flex;
-		align-items: center;
-		gap: 0.12rem;
-	}
-
-	.egg-e {
-		font-size: clamp(3.8rem, 8.2vw, 5.7rem);
-		line-height: 0.82;
-	}
-
-	.egg-gg {
-		display: flex;
-		flex-direction: column;
-		font-size: clamp(1.9rem, 4.1vw, 2.8rem);
-		line-height: 0.86;
+	.brand-typo-svg {
+		display: block;
+		width: clamp(205px, 28vw, 275px);
+		height: auto;
+		aspect-ratio: 321.27 / 296.67;
+		filter: drop-shadow(4px 4px 0px rgba(255, 248, 231, 0.55));
 	}
 
 	.hero-tagline {
@@ -699,22 +668,35 @@
 		line-height: 1.5;
 	}
 
+	.case-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 0.35rem;
+	}
+
 	.case-tags {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-		padding-top: 0.25rem;
+	}
+
+	.modal-visit-btn {
+		padding: 0.65rem 1.25rem;
+		font-size: 0.98rem;
+		background-color: var(--yellow);
 	}
 
 	@media (max-width: 780px) {
-		.coords-pill,
-		.hero-nav {
+		.coords-pill {
 			display: none;
 		}
 
 		.sticker {
-			font-size: 0.75rem;
-			padding: 0.45rem 0.75rem;
+			font-size: 0.72rem;
+			padding: 0.4rem 0.7rem;
 		}
 	}
 </style>

@@ -1,15 +1,4 @@
 <script lang="ts">
-	// Toggle states for "View Snippet" drawers
-	let openSnippets = $state<Record<string, boolean>>({
-		wave: false,
-		pattern: false,
-		physics: false
-	});
-
-	function toggleSnippet(key: string) {
-		openSnippets[key] = !openSnippets[key];
-	}
-
 	// =========================================================================
 	// EXPERIMENT 1: Kinetic Wave Typography (Canvas)
 	// =========================================================================
@@ -316,24 +305,6 @@
 			physicsCanvas?.removeEventListener('click', onCanvasClick);
 		};
 	});
-
-	const SNIPPETS = {
-		wave: `const waveY = Math.sin(time + col * 0.55) * (6 + vel * 0.55);
-const pushY = proximity * vel * (y < ptrY ? -1.1 : 1.1);
-ctx.rotate(Math.cos(time + col * 0.5) * 0.14);`,
-		pattern: `const cells = $derived.by(() => {
-  const rand = seededRandom(patternSeed);
-  return Array.from({ length: 12 }, (_, i) => ({
-    earHeight: 8 + Math.floor(rand() * 8),
-    tilt: Math.round((rand() - 0.5) * 14)
-  }));
-});`,
-		physics: `b.vy += gravity;
-if (b.y + b.r > height) {
-  b.y = height - b.r;
-  b.vy *= -restitution;
-}`
-	};
 </script>
 
 <section id="lab" class="lab-section" aria-label="Creative Coding Lab — The Playground">
@@ -342,8 +313,8 @@ if (b.y + b.r > height) {
 			<span class="nb-badge" style:background-color="var(--cream)">02 // CREATIVE CODING LAB</span>
 			<h2 class="lab-title">The Playground</h2>
 			<p class="lab-subtitle">
-				Three live Canvas &amp; SVG micro-experiments. Move your cursor, shuffle seeds, click to
-				drop eggs, and inspect the code snippets.
+				Three live Canvas &amp; SVG micro-experiments. Move your cursor, shuffle seeds, and click to
+				drop eggs.
 			</p>
 		</div>
 
@@ -366,18 +337,7 @@ if (b.y + b.r > height) {
 
 				<div class="lab-controls">
 					<span class="hint-text">Move cursor across canvas</span>
-					<button
-						type="button"
-						class="snippet-btn nb-interactive"
-						onclick={() => toggleSnippet('wave')}
-					>
-						{openSnippets.wave ? 'Hide Snippet' : 'View Snippet'}
-					</button>
 				</div>
-
-				{#if openSnippets.wave}
-					<pre class="code-drawer"><code>{SNIPPETS.wave}</code></pre>
-				{/if}
 			</article>
 
 			<!-- Experiment 2: Generative Geometric Cat-Pattern Maker -->
@@ -452,18 +412,7 @@ if (b.y + b.r > height) {
 							{PALETTES[paletteIndex].name}
 						</button>
 					</div>
-					<button
-						type="button"
-						class="snippet-btn nb-interactive"
-						onclick={() => toggleSnippet('pattern')}
-					>
-						{openSnippets.pattern ? 'Hide Snippet' : 'View Snippet'}
-					</button>
 				</div>
-
-				{#if openSnippets.pattern}
-					<pre class="code-drawer"><code>{SNIPPETS.pattern}</code></pre>
-				{/if}
 			</article>
 
 			<!-- Experiment 3: Mini 2D Physics Bouncing Eggs -->
@@ -505,18 +454,7 @@ if (b.y + b.r > height) {
 							Reset
 						</button>
 					</div>
-					<button
-						type="button"
-						class="snippet-btn nb-interactive"
-						onclick={() => toggleSnippet('physics')}
-					>
-						{openSnippets.physics ? 'Hide Snippet' : 'View Snippet'}
-					</button>
 				</div>
-
-				{#if openSnippets.physics}
-					<pre class="code-drawer"><code>{SNIPPETS.physics}</code></pre>
-				{/if}
 			</article>
 		</div>
 	</div>
@@ -613,6 +551,14 @@ if (b.y + b.r > height) {
 		height: auto;
 	}
 
+	.lab-canvas {
+		aspect-ratio: 320 / 210;
+	}
+
+	.lab-svg {
+		aspect-ratio: 280 / 210;
+	}
+
 	.lab-canvas.is-clickable {
 		cursor: crosshair;
 	}
@@ -637,8 +583,7 @@ if (b.y + b.r > height) {
 		color: #444;
 	}
 
-	.mini-btn,
-	.snippet-btn {
+	.mini-btn {
 		padding: 0.4rem 0.75rem;
 		font-family: var(--font-mono);
 		font-weight: 700;
@@ -647,21 +592,5 @@ if (b.y + b.r > height) {
 		background-color: var(--yellow);
 		color: var(--ink);
 		box-shadow: 3px 3px 0px var(--ink);
-	}
-
-	.snippet-btn {
-		background-color: var(--cream);
-	}
-
-	.code-drawer {
-		margin: 0;
-		padding: 0.9rem;
-		background-color: var(--ink);
-		color: var(--cream);
-		border-radius: 10px;
-		font-family: var(--font-mono);
-		font-size: 0.74rem;
-		line-height: 1.5;
-		overflow-x: auto;
 	}
 </style>

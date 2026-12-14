@@ -14,13 +14,16 @@
 	let purrCount = $state(0);
 
 	// Spring physics for the hatching eggshell & cat reveal
-	const topLift = new Spring(0, { stiffness: 0.14, damping: 0.42 });
-	const topTilt = new Spring(0, { stiffness: 0.14, damping: 0.42 });
+	const topLift = new Spring(0, { stiffness: 0.14, damping: 0.44 });
+	const topTilt = new Spring(0, { stiffness: 0.14, damping: 0.44 });
 	const bottomY = new Spring(0, { stiffness: 0.18, damping: 0.36 });
 	const bottomTilt = new Spring(0, { stiffness: 0.18, damping: 0.36 });
-	const catLift = new Spring(28, { stiffness: 0.15, damping: 0.45 });
-	const catScale = new Spring(0.7, { stiffness: 0.16, damping: 0.44 });
-	const catOpacity = new Spring(0, { stiffness: 0.25, damping: 0.7 });
+	const seamOpacity = new Spring(1, { stiffness: 0.3, damping: 0.7 });
+
+	// Cat starts completely hidden inside the egg
+	const catLift = new Spring(30, { stiffness: 0.15, damping: 0.46 });
+	const catScale = new Spring(0.65, { stiffness: 0.16, damping: 0.45 });
+	const catOpacity = new Spring(0, { stiffness: 0.25, damping: 0.75 });
 
 	// Eye tracking springs (bounded to 4px radius)
 	const eyeOffsetX = new Spring(0, { stiffness: 0.22, damping: 0.55 });
@@ -37,9 +40,8 @@
 		purrCount += 1;
 		triggerBlink(160);
 
-		// Playful bounce on the cat and bottom shell
-		catLift.set(-10, { instant: false });
-		catScale.set(1.08, { instant: false });
+		catLift.set(-9, { instant: false });
+		catScale.set(1.07, { instant: false });
 		bottomY.set(6, { instant: false });
 
 		setTimeout(() => {
@@ -53,22 +55,23 @@
 		hatched = true;
 		onhatch?.(true);
 
-		// Top shell tilts -22deg and lifts upward
-		topTilt.target = -22;
-		topLift.target = -34;
+		// Hide closed seam, lift top shell & tilt -20deg
+		seamOpacity.target = 0;
+		topTilt.target = -20;
+		topLift.target = -42;
 
-		// Bottom shell bounces down then settles
-		bottomY.set(10, { instant: false });
-		bottomTilt.set(4, { instant: false });
+		// Grounded bottom shell spring bounce
+		bottomY.set(9, { instant: false });
+		bottomTilt.set(3.5, { instant: false });
 		setTimeout(() => {
 			bottomY.target = 0;
 			bottomTilt.target = 0;
-		}, 110);
+		}, 115);
 
-		// Cat springs out from the gap
+		// Cat emerges smoothly from inside the gap
 		catOpacity.target = 1;
-		catLift.target = -4;
-		catScale.target = 1.04;
+		catLift.target = -3;
+		catScale.target = 1.03;
 		setTimeout(() => {
 			catLift.target = 0;
 			catScale.target = 1;
@@ -94,13 +97,12 @@
 
 			const rect = svgEl.getBoundingClientRect();
 			const centerX = rect.left + rect.width / 2;
-			const centerY = rect.top + rect.height * 0.54;
+			const centerY = rect.top + rect.height * 0.52;
 
 			const dx = e.clientX - centerX;
 			const dy = e.clientY - centerY;
 			const dist = Math.hypot(dx, dy) || 1;
 
-			// Clamp within 4px bounding radius
 			const maxRadius = 4;
 			const strength = Math.min(dist / 160, 1) * maxRadius;
 
@@ -147,93 +149,85 @@
 		xmlns="http://www.w3.org/2000/svg"
 		class="hatching-svg"
 	>
-		<!-- Clip path so cat stays inside egg bounds when closed -->
-		<defs>
-			<clipPath id="egg-interior-clip">
-				<path
-					d="M 42 40 L 238 40 L 238 162 L 216 146 L 197 162 L 178 146 L 159 162 L 140 146 L 121 162 L 102 146 L 83 162 L 64 146 L 42 162 Z"
-				/>
-			</clipPath>
-		</defs>
-
 		<!-- LAYER 1: Bottom Cream Eggshell (#FFF8E7) with 5-peak zigzag top edge -->
 		<g
-			transform="translate(0, {bottomY.current}) rotate({bottomTilt.current}, 140, 200)"
+			transform="translate(0, {bottomY.current}) rotate({bottomTilt.current}, 140, 205)"
 			class="bottom-shell"
 		>
 			<path
-				d="M 45 162
-				   L 64 146
-				   L 83 162
-				   L 102 146
-				   L 121 162
-				   L 140 146
-				   L 159 162
-				   L 178 146
-				   L 197 162
-				   L 216 146
-				   L 235 162
-				   C 235 224, 194 264, 140 264
-				   C 86 264, 45 224, 45 162 Z"
+				d="M 48 164
+				   L 66.4 148
+				   L 84.8 164
+				   L 103.2 148
+				   L 121.6 164
+				   L 140 148
+				   L 158.4 164
+				   L 176.8 148
+				   L 195.2 164
+				   L 213.6 148
+				   L 232 164
+				   C 232 224, 192 264, 140 264
+				   C 88 264, 48 224, 48 164 Z"
 				fill="#FFF8E7"
 			/>
 		</g>
 
-		<!-- LAYER 2: Minimalist #141414 Line-Art Cat -->
+		<!-- LAYER 2: Minimalist #141414 Line-Art Cat (hidden inside until cracked) -->
 		<g
 			style:opacity={catOpacity.current}
-			transform="translate(140, {158 + catLift.current}) scale({catScale.current}) translate(-140, -158)"
+			style:visibility={catOpacity.current < 0.02 ? 'hidden' : 'visible'}
+			transform="translate(140, {146 + catLift.current}) scale({catScale.current}) translate(-140, -146)"
 			class="cat-layer"
 		>
-			<!-- Pointed Ears & Forehead -->
+			<!-- Pointed Ears & Curved Forehead -->
 			<path
-				d="M 101 139 L 107 120 L 122 131 Q 140 125 158 131 L 173 120 L 179 139"
+				d="M 96 128 L 103 107 L 120 119 Q 140 113 160 119 L 177 107 L 184 128"
 				stroke="#141414"
 				stroke-width="6.5"
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			/>
 
-			<!-- Left Curved Side Cheek -->
+			<!-- Left C-Shaped Side Cheek extending slightly beyond egg contour -->
 			<path
-				d="M 88 142 C 65 145, 65 175, 88 178"
+				d="M 74 126 C 38 130, 38 166, 74 170"
 				stroke="#141414"
 				stroke-width="6.5"
 				stroke-linecap="round"
 			/>
 
-			<!-- Right Curved Side Cheek -->
+			<!-- Right C-Shaped Side Cheek extending slightly beyond egg contour -->
 			<path
-				d="M 192 142 C 215 145, 215 175, 192 178"
+				d="M 206 126 C 242 130, 242 166, 206 170"
 				stroke="#141414"
 				stroke-width="6.5"
 				stroke-linecap="round"
 			/>
 
-			<!-- Horizontal Mouth Line -->
+			<!-- Flat Straight Horizontal Mouth Line -->
 			<line
-				x1="104"
-				y1="160"
-				x2="176"
-				y2="160"
+				x1="92"
+				y1="150"
+				x2="188"
+				y2="150"
 				stroke="#141414"
 				stroke-width="6.5"
 				stroke-linecap="round"
 			/>
 
-			<!-- Two Dot Eyes (follow cursor & blink) -->
+			<!-- Two Dot Eyes (track cursor & blink) -->
 			<g transform="translate({eyeOffsetX.current}, {eyeOffsetY.current})">
 				<ellipse
-					cx="91"
-					cy="160"
+					cx="77"
+					cy="150"
 					rx="4.6"
 					ry={isBlinking ? 0.8 : 4.6}
 					fill="#141414"
 					class="cat-eye"
 				/>
 				<ellipse
-					cx="189"
-					cy="160"
+					cx="203"
+					cy="150"
 					rx="4.6"
 					ry={isBlinking ? 0.8 : 4.6}
 					fill="#141414"
@@ -244,26 +238,37 @@
 
 		<!-- LAYER 3: Top Cream Eggshell (#FFF8E7) with matching 5-peak zigzag bottom edge -->
 		<g
-			transform="translate(0, {topLift.current}) rotate({topTilt.current}, 70, 150)"
+			transform="translate(0, {topLift.current}) rotate({topTilt.current}, 72, 150)"
 			class="top-shell"
 		>
 			<path
-				d="M 45 162
-				   C 47 94, 88 54, 140 54
-				   C 192 54, 233 94, 235 162
-				   L 216 146
-				   L 197 162
-				   L 178 146
-				   L 159 162
-				   L 140 146
-				   L 121 162
-				   L 102 146
-				   L 83 162
-				   L 64 146
-				   L 45 162 Z"
+				d="M 48 164
+				   C 50 96, 88 56, 140 56
+				   C 192 56, 230 96, 232 164
+				   L 213.6 148
+				   L 195.2 164
+				   L 176.8 148
+				   L 158.4 164
+				   L 140 148
+				   L 121.6 164
+				   L 103.2 148
+				   L 84.8 164
+				   L 66.4 148
+				   L 48 164 Z"
 				fill="#FFF8E7"
 			/>
 		</g>
+
+		<!-- Subtle #141414 zigzag seam across the middle when closed -->
+		<polyline
+			points="48,164 66.4,148 84.8,164 103.2,148 121.6,164 140,148 158.4,164 176.8,148 195.2,164 213.6,148 232,164"
+			fill="none"
+			stroke="#141414"
+			stroke-width="2.5"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			style:opacity={seamOpacity.current * 0.28}
+		/>
 	</svg>
 
 	{#if !hatched}
@@ -299,6 +304,7 @@
 		display: block;
 		width: var(--logo-size, 280px);
 		height: auto;
+		aspect-ratio: 280 / 300;
 		overflow: visible;
 		filter: drop-shadow(0px 8px 0px rgba(20, 20, 20, 0.14));
 		transition: filter 150ms ease;
@@ -308,7 +314,6 @@
 		filter: drop-shadow(0px 12px 0px rgba(20, 20, 20, 0.18));
 	}
 
-	/* Gentle idle wobble to invite interaction before hatching */
 	.is-idle .hatching-svg {
 		animation: egg-wobble 2.8s ease-in-out infinite;
 		transform-origin: 50% 72%;
@@ -324,7 +329,11 @@
 
 	.tap-hint,
 	.purr-hint {
-		margin-top: -8px;
+		position: absolute;
+		bottom: -6px;
+		left: 50%;
+		transform: translateX(-50%);
+		white-space: nowrap;
 		padding: 0.28rem 0.75rem;
 		font-family: var(--font-mono);
 		font-weight: 700;
@@ -336,6 +345,7 @@
 		box-shadow: 3px 3px 0px var(--ink);
 		border-radius: 999px;
 		pointer-events: none;
+		z-index: 5;
 	}
 
 	.purr-hint {
@@ -379,11 +389,11 @@
 
 	@keyframes pop-up {
 		0% {
-			transform: translateY(6px) scale(0.85);
+			transform: translate(-50%, 6px) scale(0.85);
 			opacity: 0;
 		}
 		100% {
-			transform: translateY(0) scale(1);
+			transform: translate(-50%, 0) scale(1);
 			opacity: 1;
 		}
 	}
