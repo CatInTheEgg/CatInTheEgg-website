@@ -1,7 +1,7 @@
 [
 	{
 		"id": "mochi-beats",
-		"title": "MochiBeats",
+		"title": "MochiBeats 3D",
 		"client": "Cat in the Egg Lab",
 		"year": "2026",
 		"category": "Interactive Code",
@@ -49,5 +49,21 @@
 		},
 		"visualType": "arcade",
 		"link": "https://github.com/Gorbekhan01/LocalStream"
+	} , {
+		"id": "cat-in-the-egg",
+		"title": "Cat in the Egg Identity",
+		"client": "Studio Brand",
+		"year": "2026",
+		"category": "Branding & Art",
+		"accentColor": "#1CD4FF",
+		"summary": "Playful Neo-Brutalist brand identity, custom hand-lettered logotype, and interactive hatching-cat mascot system.",
+		"tags": ["Brand Identity", "Mascot Design", "Typography", "Art Direction"],
+		"caseStudyDetails": {
+			"challenge": "Distill a creative studio's dual love for graphic art and interactive web code into a single, memorable character mark.",
+			"outcome": "Crafted an electric-cyan and warm-cream visual system anchored by a minimalist peeking cat inside a cracked eggshell, brought to life with spring physics on the web.",
+			"metrics": "Full Brand + Web System"
+		},
+		"visualType": "bot",
+		"link": "#top"
 	}
 ]

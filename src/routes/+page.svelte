@@ -132,9 +132,32 @@
 			this.vy = 0;
 		}
 
-		onPointerMove(e: PointerEvent) {
+		private clampPosition(x: number, y: number, el: HTMLElement, hero: HTMLElement | undefined) {
+			if (!hero) return { x, y };
+			const heroW = hero.clientWidth;
+			const heroH = hero.clientHeight;
+			const halfW = el.offsetWidth / 2;
+			const halfH = el.offsetHeight / 2;
+			const pad = 16;
+
+			const baseX = (parseFloat(this.config.initLeft) / 100) * heroW;
+			const baseY = (parseFloat(this.config.initTop) / 100) * heroH;
+
+			const minX = halfW + pad - baseX;
+			const maxX = heroW - halfW - pad - baseX;
+			const minY = halfH + pad - baseY;
+			const maxY = heroH - halfH - pad - baseY;
+
+			return {
+				x: Math.max(minX, Math.min(maxX, x)),
+				y: Math.max(minY, Math.min(maxY, y))
+			};
+		}
+
+		onPointerMove(e: PointerEvent, hero: HTMLElement | undefined) {
 			if (!this.isDragging) return;
 
+			const target = e.currentTarget as HTMLElement;
 			const dx = e.clientX - this.startPointerX;
 			const dy = e.clientY - this.startPointerY;
 
@@ -146,16 +169,16 @@
 			this.lastY = e.clientY;
 			this.lastTime = now;
 
-			this.pos.set(
-				{
-					x: this.startPosX + dx,
-					y: this.startPosY + dy
-				},
-				{ instant: true }
+			const clamped = this.clampPosition(
+				this.startPosX + dx,
+				this.startPosY + dy,
+				target,
+				hero
 			);
+			this.pos.set(clamped, { instant: true });
 		}
 
-		onPointerUp(e: PointerEvent, heroWidth: number, heroHeight: number) {
+		onPointerUp(e: PointerEvent, hero: HTMLElement | undefined) {
 			if (!this.isDragging) return;
 			const target = e.currentTarget as HTMLElement;
 			if (target.hasPointerCapture(e.pointerId)) {
@@ -166,19 +189,14 @@
 			this.scale.target = 1;
 
 			const flingFactor = 180;
-			const maxX = Math.max(heroWidth * 0.44, 140);
-			const maxY = Math.max(heroHeight * 0.42, 160);
-
-			const targetX = Math.max(
-				-maxX,
-				Math.min(maxX, this.pos.current.x + this.vx * flingFactor)
-			);
-			const targetY = Math.max(
-				-maxY,
-				Math.min(maxY, this.pos.current.y + this.vy * flingFactor)
+			const clamped = this.clampPosition(
+				this.pos.current.x + this.vx * flingFactor,
+				this.pos.current.y + this.vy * flingFactor,
+				target,
+				hero
 			);
 
-			this.pos.target = { x: targetX, y: targetY };
+			this.pos.target = clamped;
 		}
 	}
 
@@ -277,9 +295,9 @@
 					style:transform="translate(-50%, -50%) translate3d({sticker.pos.current.x}px, {sticker.pos.current.y}px, 0)
 					rotate({sticker.config.rotate}deg) scale({sticker.scale.current})"
 					onpointerdown={(e) => sticker.onPointerDown(e)}
-					onpointermove={(e) => sticker.onPointerMove(e)}
-					onpointerup={(e) => sticker.onPointerUp(e, heroSize.width, heroSize.height)}
-					onpointercancel={(e) => sticker.onPointerUp(e, heroSize.width, heroSize.height)}
+					onpointermove={(e) => sticker.onPointerMove(e, heroEl)}
+					onpointerup={(e) => sticker.onPointerUp(e, heroEl)}
+					onpointercancel={(e) => sticker.onPointerUp(e, heroEl)}
 					aria-label="Draggable sticker: {sticker.config.label}"
 				>
 					{#if sticker.config.kind === 'bezier'}

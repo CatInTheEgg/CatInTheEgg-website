@@ -98,46 +98,74 @@
 						<span class="thumb-year">{project.year}</span>
 						<span class="thumb-cat">{project.category}</span>
 
-						<!-- Custom SVG Illustration per Project -->
+						<!-- Distinct non-rectangular SVG Illustration per project -->
 						<div class="thumb-art" aria-hidden="true">
-							{#if project.visualType === 'synth'}
-								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<rect x="14" y="18" width="152" height="64" rx="12" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" />
-									<path d="M28 50 Q45 24, 62 50 T96 50 T130 50 T152 50" stroke="#141414" stroke-width="3.5" stroke-linecap="round" />
-									<circle cx="42" cy="70" r="5" fill="#FF5E5B" stroke="#141414" stroke-width="2.5" />
-									<circle cx="64" cy="70" r="5" fill="#FFE600" stroke="#141414" stroke-width="2.5" />
+							{#if project.id === 'mochi-beats'}
+								<!-- MochiBeats 3D: Vinyl disc + cel-shaded Mochi cat with headphones -->
+								<svg viewBox="0 0 180 100" width="170" height="94" fill="none">
+									<!-- Spinning vinyl disc -->
+									<circle cx="56" cy="52" r="34" fill="#141414" />
+									<circle cx="56" cy="52" r="24" stroke="#FFF8E7" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55" />
+									<circle cx="56" cy="52" r="12" fill="#FF5E5B" stroke="#FFF8E7" stroke-width="2.5" />
+									<circle cx="56" cy="52" r="3.5" fill="#141414" />
+									<!-- Mochi cat with headphones -->
+									<path d="M98 48 C98 22, 148 22, 148 48" stroke="#141414" stroke-width="3.5" stroke-linecap="round" />
+									<rect x="93" y="45" width="8" height="16" rx="4" fill="#FFE600" stroke="#141414" stroke-width="2.5" />
+									<rect x="145" y="45" width="8" height="16" rx="4" fill="#FFE600" stroke="#141414" stroke-width="2.5" />
+									<path d="M106 44 L110 29 L118 39 Q123 37 128 39 L136 29 L140 44" stroke="#141414" stroke-width="3" stroke-linejoin="round" fill="#FFF8E7" />
+									<ellipse cx="123" cy="58" rx="22" ry="17" fill="#FFF8E7" stroke="#141414" stroke-width="3" />
+									<circle cx="114" cy="56" r="2.5" fill="#141414" />
+									<circle cx="132" cy="56" r="2.5" fill="#141414" />
+									<line x1="118" y1="62" x2="128" y2="62" stroke="#141414" stroke-width="2.5" stroke-linecap="round" />
+									<!-- Music note -->
+									<path d="M158 24 L158 12 L168 10 L168 21" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+									<circle cx="155" cy="25" r="3.5" fill="#FF5E5B" stroke="#141414" stroke-width="2" />
 								</svg>
-							{:else if project.visualType === 'zine'}
-								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<rect x="34" y="12" width="66" height="76" rx="8" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" transform="rotate(-6 67 50)" />
-									<rect x="78" y="14" width="66" height="76" rx="8" fill="#FFE600" stroke="#141414" stroke-width="3.5" transform="rotate(6 111 52)" />
-									<circle cx="112" cy="46" r="14" fill="#1CD4FF" stroke="#141414" stroke-width="3" />
+							{:else if project.id === 'metro-typing'}
+								<!-- Metro Typing: Curved transit lines + tilted 3D keycap badge -->
+								<svg viewBox="0 0 180 100" width="170" height="94" fill="none">
+									<!-- Organic transit lines -->
+									<path d="M14 74 Q48 74, 68 48 T126 26 L166 26" stroke="#1CD4FF" stroke-width="5.5" stroke-linecap="round" />
+									<path d="M18 30 L56 30 Q84 30, 102 58 T164 72" stroke="#FFE600" stroke-width="5.5" stroke-linecap="round" />
+									<circle cx="32" cy="30" r="6" fill="#FFF8E7" stroke="#141414" stroke-width="3" />
+									<circle cx="146" cy="26" r="6" fill="#FFF8E7" stroke="#141414" stroke-width="3" />
+									<circle cx="148" cy="72" r="6" fill="#1CD4FF" stroke="#141414" stroke-width="3" />
+									<!-- Tilted floating keycap with hard shadow -->
+									<g transform="translate(90, 50) rotate(-7)">
+										<rect x="-20" y="-20" width="44" height="44" rx="11" fill="#141414" />
+										<rect x="-24" y="-24" width="44" height="44" rx="11" fill="#FFF8E7" stroke="#141414" stroke-width="3" />
+										<text x="-2" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#141414">T</text>
+									</g>
 								</svg>
-							{:else if project.visualType === 'arcade'}
-								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<ellipse cx="62" cy="52" rx="28" ry="32" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" />
-									<ellipse cx="118" cy="48" rx="26" ry="30" fill="#FF5E5B" stroke="#141414" stroke-width="3.5" />
-									<circle cx="54" cy="48" r="3" fill="#141414" />
-									<circle cx="70" cy="48" r="3" fill="#141414" />
-									<line x1="56" y1="58" x2="68" y2="58" stroke="#141414" stroke-width="3" stroke-linecap="round" />
+							{:else if project.id === 'local-stream'}
+								<!-- LocalStream: Broadcast signal arcs + pill play badge -->
+								<svg viewBox="0 0 180 100" width="170" height="94" fill="none">
+									<!-- Signal arcs -->
+									<path d="M114 34 A 24 24 0 0 1 114 66" stroke="#141414" stroke-width="4" stroke-linecap="round" />
+									<path d="M126 22 A 38 38 0 0 1 126 78" stroke="#141414" stroke-width="4" stroke-linecap="round" />
+									<path d="M138 12 A 52 52 0 0 1 138 88" stroke="#FF5E5B" stroke-width="4" stroke-linecap="round" />
+									<!-- Play pill with hard shadow -->
+									<circle cx="68" cy="54" r="30" fill="#141414" />
+									<circle cx="64" cy="50" r="30" fill="#FFF8E7" stroke="#141414" stroke-width="3.2" />
+									<polygon points="56,37 80,50 56,63" fill="#1CD4FF" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
 								</svg>
-							{:else if project.visualType === 'type'}
-								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<text x="20" y="68" font-family="Fredoka, sans-serif" font-weight="700" font-size="52" fill="#FFF8E7" stroke="#141414" stroke-width="3">Aa</text>
-									<path d="M108 26 L154 26 L138 74 L102 74 Z" fill="#FFE600" stroke="#141414" stroke-width="3.5" />
-								</svg>
-							{:else if project.visualType === 'shader'}
-								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<polygon points="90,12 134,36 134,74 90,92 46,74 46,36" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" />
-									<polygon points="90,12 134,36 90,54 46,36" fill="#1CD4FF" stroke="#141414" stroke-width="3" />
-									<line x1="90" y1="54" x2="90" y2="92" stroke="#141414" stroke-width="3" />
+							{:else if project.id === 'cat-in-the-egg'}
+								<!-- Cat in the Egg Identity: Signature cracked egg & peeking cat -->
+								<svg viewBox="0 0 180 100" width="170" height="94" fill="none">
+									<path d="M58 30 L74 20 L90 28 L106 20 L122 30 C115 14, 103 6, 90 6 C77 6, 65 14, 58 30 Z" fill="#FFF8E7" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+									<path d="M52 64 L68 74 L84 64 L100 74 L116 64 L128 64 C122 83, 108 94, 90 94 C72 94, 58 83, 52 64 Z" fill="#FFF8E7" stroke="#141414" stroke-width="3" stroke-linejoin="round" />
+									<path d="M68 42 L72 32 L81 39 Q90 37 99 39 L108 32 L112 42" stroke="#141414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+									<path d="M60 44 C48 44, 48 60, 60 60" stroke="#141414" stroke-width="3.2" stroke-linecap="round" />
+									<path d="M120 44 C132 44, 132 60, 120 60" stroke="#141414" stroke-width="3.2" stroke-linecap="round" />
+									<line x1="70" y1="53" x2="110" y2="53" stroke="#141414" stroke-width="3.2" stroke-linecap="round" />
+									<circle cx="62" cy="53" r="2.5" fill="#141414" />
+									<circle cx="118" cy="53" r="2.5" fill="#141414" />
 								</svg>
 							{:else}
 								<svg viewBox="0 0 180 100" width="160" height="90" fill="none">
-									<rect x="48" y="22" width="84" height="62" rx="22" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" />
-									<path d="M62 24 L68 8 L82 22 M98 22 L112 8 L118 24" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="#FFF8E7" />
-									<circle cx="74" cy="52" r="4" fill="#141414" />
-									<circle cx="106" cy="52" r="4" fill="#141414" />
+									<circle cx="90" cy="50" r="32" fill="#FFF8E7" stroke="#141414" stroke-width="3.5" />
+									<circle cx="78" cy="48" r="4" fill="#141414" />
+									<circle cx="102" cy="48" r="4" fill="#141414" />
 									<line x1="82" y1="58" x2="98" y2="58" stroke="#141414" stroke-width="3.5" stroke-linecap="round" />
 								</svg>
 							{/if}
@@ -263,8 +291,15 @@
 
 	.carton-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(310px, 368px));
+		justify-content: start;
 		gap: 2rem;
+	}
+
+	@media (max-width: 720px) {
+		.carton-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.egg-card {

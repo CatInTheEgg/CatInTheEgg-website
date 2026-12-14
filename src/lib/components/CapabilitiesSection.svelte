@@ -115,7 +115,6 @@
         </ul>
       </article>
 
-      <!-- Card 4: Cream -->
       <article
         class="bento-card bento-wide nb-card"
         style:background-color="var(--cream)"
@@ -132,6 +131,10 @@
           on paper or a line of web code, design and engineering live together
           under one roof to hatch something genuinely fun.
         </p>
+        <ul class="bento-list">
+          <li>Sketch-to-Screen Creative Flow</li>
+          <li>Built for Curiosity & Play</li>
+        </ul>
       </article>
     </div>
 
