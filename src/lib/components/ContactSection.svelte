@@ -98,7 +98,7 @@
 					{/each}
 				</div>
 
-				<div class="email-fallback-row">
+				<!-- <div class="email-fallback-row">
 					<a href="mailto:{STUDIO_EMAIL}" class="social-link nb-interactive">
 						{STUDIO_EMAIL}
 					</a>
@@ -109,7 +109,7 @@
 					>
 						{copied ? 'Copied!' : 'Copy Email'}
 					</button>
-				</div>
+				</div> -->
 
 				<div class="social-row">
 					<a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">GitHub</a>
@@ -142,11 +142,11 @@
 						</label>
 
 						<label class="field">
-							<span>Email or @Handle</span>
+							<span>Email</span>
 							<input
 								type="text"
 								bind:value={contact}
-								placeholder="you@studio.com or @handle"
+								placeholder="you@studio.com"
 								required
 							/>
 						</label>
