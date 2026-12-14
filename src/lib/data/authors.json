@@ -1,47 +1,17 @@
 [
 	{
-		"id": "mochi",
-		"name": "Mochi",
-		"role": "Visual Identity & Illustration",
-		"bio": "Sketches chunky mascots, risograph zines, and expressive typography with zero fear of thick ink strokes.",
+		"id": "gorbekhan",
+		"name": "Gorbekhan",
+		"role": "Founder",
+		"bio": "Creative coder and designer, and also a professional cat lover.",
 		"avatarStyle": {
 			"bg": "#FFE600",
 			"earTilt": -6,
 			"accessory": "glasses"
 		},
 		"links": [
-			{ "label": "Are.na", "url": "https://www.are.na" },
-			{ "label": "Instagram", "url": "https://www.instagram.com" }
-		]
-	},
-	{
-		"id": "kuro",
-		"name": "Kuro",
-		"role": "Creative Web & Shaders",
-		"bio": "Turns raw math, GLSL shaders, and Svelte 5 runes into 60fps tactile playgrounds.",
-		"avatarStyle": {
-			"bg": "#1CD4FF",
-			"earTilt": 4,
-			"accessory": "headphones"
-		},
-		"links": [
-			{ "label": "GitHub", "url": "https://github.com" },
-			{ "label": "CodePen", "url": "https://codepen.io" }
-		]
-	},
-	{
-		"id": "yuzu",
-		"name": "Yuzu",
-		"role": "Interactive Motion & Toys",
-		"bio": "Obsessed with spring physics, micro-interactions, and making every button feel like a real physical switch.",
-		"avatarStyle": {
-			"bg": "#FF5E5B",
-			"earTilt": 0,
-			"accessory": "beret"
-		},
-		"links": [
-			{ "label": "Portfolio", "url": "https://catintheegg.studio" },
-			{ "label": "X / Twitter", "url": "https://x.com" }
+			{ "label": "GitHub", "url": "https://github.com/gorbekhan01" },
+			{ "label": "Instagram", "url": "https://instagram.com/g0rbekhan" }
 		]
 	}
 ]
