@@ -13,16 +13,16 @@
 	let isBlinking = $state(false);
 	let purrCount = $state(0);
 
-	// Closed state: top shell sits down & widens slightly to meet bottom shell into one unified egg.
-	// Open state: all springs settle to (0, 0, scale 1) so the result matches static/egg.svg.
-	const topY = new Spring(122, { stiffness: 0.14, damping: 0.45 });
-	const topScaleX = new Spring(1.18, { stiffness: 0.14, damping: 0.48 });
-	const topTilt = new Spring(0, { stiffness: 0.16, damping: 0.44 });
-	const bottomY = new Spring(-22, { stiffness: 0.18, damping: 0.38 });
-	const seamOpacity = new Spring(1, { stiffness: 0.3, damping: 0.7 });
+	// Whole unbroken egg visible before cracking
+	const wholeEggOpacity = new Spring(1, { stiffness: 0.45, damping: 0.85 });
 
-	// Cat starts completely hidden inside the closed egg
-	const catY = new Spring(42, { stiffness: 0.15, damping: 0.46 });
+	// Cracked egg.svg shells & cat (hidden until cracked, then spring into exact egg.svg pose)
+	const shellsOpacity = new Spring(0, { stiffness: 0.45, damping: 0.85 });
+	const topY = new Spring(95, { stiffness: 0.14, damping: 0.44 });
+	const topTilt = new Spring(0, { stiffness: 0.16, damping: 0.44 });
+	const bottomY = new Spring(-20, { stiffness: 0.18, damping: 0.38 });
+
+	const catY = new Spring(38, { stiffness: 0.15, damping: 0.46 });
 	const catScale = new Spring(0.62, { stiffness: 0.16, damping: 0.45 });
 	const catOpacity = new Spring(0, { stiffness: 0.25, damping: 0.75 });
 
@@ -58,12 +58,13 @@
 		hatched = true;
 		onhatch?.(true);
 
-		seamOpacity.target = 0;
+		// Swap unbroken egg for the split egg.svg shells
+		wholeEggOpacity.set(0, { instant: true });
+		shellsOpacity.set(1, { instant: true });
 
 		// Top shell springs up with a brief tilt kick, then settles into egg.svg pose
 		topTilt.set(-16, { instant: false });
 		topY.target = -14;
-		topScaleX.target = 1;
 		setTimeout(() => {
 			topTilt.target = 0;
 			topY.target = 0;
@@ -156,97 +157,98 @@
 		xmlns="http://www.w3.org/2000/svg"
 		class="hatching-svg"
 	>
-		<!-- LAYER 1: Bottom Cream Eggshell (#fffce4 from egg.svg) -->
-		<g transform="translate(0, {bottomY.current})">
-			<path
-				d="M16.73,211.92c11.22,36.4,32.11,67.57,60.47,90.21,28.75,22.95,62.6,35.08,97.89,35.08s68.93-12.05,97.62-34.86c28.27-22.47,49.15-53.41,60.47-89.57l-38.49,27.71-39.72-28.59-39.71,28.59-39.72-28.59-39.71,28.59-39.72-28.59-39.71,28.59-39.69-28.57Z"
-				fill="#fffce4"
-			/>
-		</g>
+		<!-- CLOSED STATE: Smooth whole egg (slightly slimmer than full width) -->
+		<path
+			d="M 174.75,0 C 250,0, 317,112, 317,212 C 317,288, 252,337.21, 174.75,337.21 C 97,337.21, 32,288, 32,212 C 32,112, 99,0, 174.75,0 Z"
+			fill="#fffce4"
+			style:opacity={wholeEggOpacity.current}
+			style:visibility={wholeEggOpacity.current < 0.02 ? 'hidden' : 'visible'}
+		/>
 
-		<!-- LAYER 2: Minimalist #1a1a1a Line-Art Cat (exact paths from egg.svg) -->
+		<!-- OPEN STATE: Exact static/egg.svg layers -->
 		<g
-			style:opacity={catOpacity.current}
-			style:visibility={catOpacity.current < 0.02 ? 'hidden' : 'visible'}
-			transform="translate(172.5, {150 + catY.current}) scale({catScale.current}) translate(-172.5, -150)"
+			style:opacity={shellsOpacity.current}
+			style:visibility={shellsOpacity.current < 0.02 ? 'hidden' : 'visible'}
 		>
-			<!-- Ears & Forehead -->
-			<path
-				d="M85.15,117.66l10.56-27.44,34.02,23.22c8.9-2.86,22.24-6.09,38.72-6.33,20.15-.29,36.13,4.03,45.76,7.39,8.8-8.09,17.59-16.18,26.39-24.28,6.94,8.3,13.88,16.61,20.82,24.91"
-				stroke="#1a1a1a"
-				stroke-width="13"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-
-			<!-- Left & Right C-Shaped Side Cheeks -->
-			<path
-				d="M56.52,126.15c-29.21-3.82-50.85,17.82-50,36,.72,15.35,17.64,31.8,41,33"
-				stroke="#1a1a1a"
-				stroke-width="13"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-			<path
-				d="M288.47,126.53c29.21-3.82,50.85,17.82,50,36-.72,15.35-17.64,31.8-41,33"
-				stroke="#1a1a1a"
-				stroke-width="13"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-
-			<!-- Horizontal Mouth Line -->
-			<line
-				x1="81.6"
-				y1="173.18"
-				x2="256.03"
-				y2="173.18"
-				stroke="#1a1a1a"
-				stroke-width="13"
-				stroke-linecap="round"
-			/>
-
-			<!-- Two Dot Eyes (track cursor & blink) -->
-			<g transform="translate({eyeOffsetX.current}, {eyeOffsetY.current})">
-				<ellipse
-					cx="59.91"
-					cy="171.76"
-					rx="7.39"
-					ry={isBlinking ? 1.2 : 7.39}
-					fill="#1a1a1a"
-					class="cat-eye"
+			<!-- LAYER 1: Bottom Cream Eggshell (#fffce4 from egg.svg) -->
+			<g transform="translate(0, {bottomY.current})">
+				<path
+					d="M16.73,211.92c11.22,36.4,32.11,67.57,60.47,90.21,28.75,22.95,62.6,35.08,97.89,35.08s68.93-12.05,97.62-34.86c28.27-22.47,49.15-53.41,60.47-89.57l-38.49,27.71-39.72-28.59-39.71,28.59-39.72-28.59-39.71,28.59-39.72-28.59-39.71,28.59-39.69-28.57Z"
+					fill="#fffce4"
 				/>
-				<ellipse
-					cx="279.52"
-					cy="172.18"
-					rx="7.39"
-					ry={isBlinking ? 1.2 : 7.39}
-					fill="#1a1a1a"
-					class="cat-eye"
+			</g>
+
+			<!-- LAYER 2: Minimalist #1a1a1a Line-Art Cat (exact paths from egg.svg) -->
+			<g
+				style:opacity={catOpacity.current}
+				style:visibility={catOpacity.current < 0.02 ? 'hidden' : 'visible'}
+				transform="translate(172.5, {150 + catY.current}) scale({catScale.current}) translate(-172.5, -150)"
+			>
+				<!-- Ears & Forehead -->
+				<path
+					d="M85.15,117.66l10.56-27.44,34.02,23.22c8.9-2.86,22.24-6.09,38.72-6.33,20.15-.29,36.13,4.03,45.76,7.39,8.8-8.09,17.59-16.18,26.39-24.28,6.94,8.3,13.88,16.61,20.82,24.91"
+					stroke="#1a1a1a"
+					stroke-width="13"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Left & Right C-Shaped Side Cheeks -->
+				<path
+					d="M56.52,126.15c-29.21-3.82-50.85,17.82-50,36,.72,15.35,17.64,31.8,41,33"
+					stroke="#1a1a1a"
+					stroke-width="13"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<path
+					d="M288.47,126.53c29.21-3.82,50.85,17.82,50,36-.72,15.35-17.64,31.8-41,33"
+					stroke="#1a1a1a"
+					stroke-width="13"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Horizontal Mouth Line -->
+				<line
+					x1="81.6"
+					y1="173.18"
+					x2="256.03"
+					y2="173.18"
+					stroke="#1a1a1a"
+					stroke-width="13"
+					stroke-linecap="round"
+				/>
+
+				<!-- Two Dot Eyes (track cursor & blink) -->
+				<g transform="translate({eyeOffsetX.current}, {eyeOffsetY.current})">
+					<ellipse
+						cx="59.91"
+						cy="171.76"
+						rx="7.39"
+						ry={isBlinking ? 1.2 : 7.39}
+						fill="#1a1a1a"
+						class="cat-eye"
+					/>
+					<ellipse
+						cx="279.52"
+						cy="172.18"
+						rx="7.39"
+						ry={isBlinking ? 1.2 : 7.39}
+						fill="#1a1a1a"
+						class="cat-eye"
+					/>
+				</g>
+			</g>
+
+			<!-- LAYER 3: Top Cream Eggshell (#fffce4 from egg.svg) -->
+			<g transform="translate(174.6, {topY.current}) rotate({topTilt.current}, 0, 50) translate(-174.6, 0)">
+				<path
+					d="M307.36,74.47l-41.55-22.52-46.53,18.08h-.02s-44.62-20.63-44.62-20.63l-44.98,20.6-46.86-18.09-40.95,22.04C63,29.67,115.85,0,174.75,0c55.29,0,106.18,28.75,132.61,74.47Z"
+					fill="#fffce4"
 				/>
 			</g>
 		</g>
-
-		<!-- LAYER 3: Top Cream Eggshell (#fffce4 from egg.svg) -->
-		<g
-			transform="translate(174.6, {topY.current}) rotate({topTilt.current}, 0, 50) scale({topScaleX.current}, 1) translate(-174.6, 0)"
-		>
-			<path
-				d="M307.36,74.47l-41.55-22.52-46.53,18.08h-.02s-44.62-20.63-44.62-20.63l-44.98,20.6-46.86-18.09-40.95,22.04C63,29.67,115.85,0,174.75,0c55.29,0,106.18,28.75,132.61,74.47Z"
-				fill="#fffce4"
-			/>
-		</g>
-
-		<!-- Subtle zigzag seam across the middle when closed -->
-		<polyline
-			points="16.73,190 56.42,218 96.13,190 135.85,218 175.56,190 215.28,218 254.99,190 294.71,218 333.18,190"
-			fill="none"
-			stroke="#1a1a1a"
-			stroke-width="3"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			style:opacity={seamOpacity.current * 0.25}
-		/>
 	</svg>
 
 	{#if !hatched}
