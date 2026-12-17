@@ -112,7 +112,7 @@
 				</div> -->
 
 				<div class="social-row">
-					<a href="https://github.com/gorbekhan01" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">GitHub</a>
+					<a href="https://github.com/catintheegg" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">GitHub</a>
 					<a href="https://t.me/catintheegg" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">Telegram</a>
 
 					<!-- <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-link nb-interactive">Instagram</a> -->
